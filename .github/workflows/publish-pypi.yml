@@ -1,0 +1,39 @@
+name: Verify or publish the Python release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified files to PyPI
+        type: boolean
+        default: false
+        required: true
+
+permissions: {}
+concurrency: pypi-release
+
+jobs:
+  release:
+    if: github.repository == 'bdjones0545/agentexchange-sdk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Download and verify the two Python archives for 0.1.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cd dist
+          base='https://github.com/bdjones0545/agentexchange-sdk/releases/download/v0.1.0'
+          for file in agentexchange_catalog-0.1.0-py3-none-any.whl agentexchange_catalog-0.1.0.tar.gz; do
+            curl --fail --silent --show-error --location --proto '=https' --retry 3 --output "$file" "$base/$file"
+          done
+          sha256sum --strict --check - <<'CHECKSUMS'
+          3c834c62d7b97891922b2e1f2bf0f52e7e25636e0b69c64ea651f89f9cbaacf7  agentexchange_catalog-0.1.0-py3-none-any.whl
+          c18c7d64d5bd3e90f654ca83fa6f362bc28974015a25c9d44f1bfc0acb3ea692  agentexchange_catalog-0.1.0.tar.gz
+          CHECKSUMS
+      - name: Publish with PyPI trusted publishing
+        if: inputs.publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
