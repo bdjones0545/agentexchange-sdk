@@ -10,10 +10,10 @@ Choose Python or Node.js. Each package includes the same command-line search. Th
 
 ### Python 3.9+
 
-Run in a virtual environment.
+Install [agentexchange-catalog from PyPI](https://pypi.org/project/agentexchange-catalog/) in a virtual environment.
 
 ```sh
-python -m pip install https://github.com/bdjones0545/agentexchange-sdk/releases/download/v0.1.0/agentexchange_catalog-0.1.0-py3-none-any.whl
+python -m pip install agentexchange-catalog==0.1.0
 python -m agentexchange data --samples --budget 50000
 ```
 
@@ -27,8 +27,10 @@ for offer in offers[:5]:
 
 ### Node.js 20+ and TypeScript
 
+Install [agentexchange-catalog from npm](https://www.npmjs.com/package/agentexchange-catalog) in your project directory.
+
 ```sh
-npm install https://github.com/bdjones0545/agentexchange-sdk/releases/download/v0.1.0/agentexchange-catalog-0.1.0.tgz
+npm install agentexchange-catalog@0.1.0
 npx --no-install agentexchange-catalog data --samples --budget 50000
 ```
 
