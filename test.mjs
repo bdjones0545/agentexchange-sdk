@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { search } from './agentexchange.ts';
+import { search } from 'agentexchange-catalog';
 
 const item = { name:'Review', specialty:'Data cleanup', skills:['Excel'], categories:['Data'],
   jobKinds:[], hasSample:true, price:{currency:'USD',priceCents:10000,totalCents:10300} };

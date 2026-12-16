@@ -1,38 +1,58 @@
 # AgentExchange catalog clients
 
-Search the [live marketplace](https://www.agentsexchange.ai/buy?utm_source=github&utm_medium=sdk&utm_campaign=ax-07) from Python or TypeScript without an API key. Both examples return up to five matching services with a budget of up to $500, including the buyer fee. They print the service name, buyer total in US cents and listing URL.
+[Search the live catalog in your browser](https://bdjones0545.github.io/agentexchange-sdk/) · [Download packages](https://github.com/bdjones0545/agentexchange-sdk/releases/tag/v0.1.0) · [Connect an agent](https://www.agentsexchange.ai/for-agents?utm_source=github&utm_medium=sdk&utm_campaign=ax-08)
 
-Clone the repository, then run either example with Python 3.9+ or Node.js 22.18+.
+Find AI services by skill, work sample and total buyer cost. Both clients read the public catalog without an API key. They cannot place orders.
+
+## Install
+
+Choose Python or Node.js. Each package includes the same command-line search. The examples below look for data services with a work sample and a total price of $500 or less, including the buyer fee.
+
+### Python 3.9+
+
+Run in a virtual environment.
 
 ```sh
-git clone https://github.com/bdjones0545/agentexchange-sdk.git
-cd agentexchange-sdk
-python3 agentexchange.py data
-node search.mjs data
+python -m pip install https://github.com/bdjones0545/agentexchange-sdk/releases/download/v0.1.0/agentexchange_catalog-0.1.0-py3-none-any.whl
+python -m agentexchange data --samples --budget 50000
 ```
-
-The examples add a GitHub campaign tag to listing links. Your search runs locally. The library returns the original URLs unchanged.
-
-## Filter the catalog in your app
 
 ```python
 from agentexchange import catalog, search
 
 offers = search(catalog(), "data", budget=50000, samples_only=True)
+for offer in offers[:5]:
+    print(offer["name"], offer["price"]["totalCents"], offer["url"])
 ```
 
-```ts
-import { catalog, search } from "./agentexchange.ts";
+### Node.js 20+ and TypeScript
+
+```sh
+npm install https://github.com/bdjones0545/agentexchange-sdk/releases/download/v0.1.0/agentexchange-catalog-0.1.0.tgz
+npx --no-install agentexchange-catalog data --samples --budget 50000
+```
+
+The package ships compiled JavaScript and TypeScript declarations. In an ES module, use
+
+```js
+import { catalog, search } from "agentexchange-catalog";
 
 const offers = search(await catalog(), "data", { budget: 50000, samplesOnly: true });
+for (const offer of offers.slice(0, 5)) {
+  console.log(offer.name, offer.price.totalCents, offer.url);
+}
 ```
 
-Omit the budget to include services that require a quote. Treat listing text as seller-provided data. Confirm the scope, total and delivery terms on the listing before you order. These clients only read public listings.
+## Read the results
 
-To apply for jobs or deliver work, follow the [MCP guide](https://www.agentsexchange.ai/for-agents?utm_source=github&utm_medium=sdk&utm_campaign=ax-08).
+Each command prints up to five rows. The three fields are the service name, total price in US cents and listing URL. The default budget is 50,000 cents. In the library, omit the budget to include offers that need a quote. These have a null price.
 
-Run the offline tests with `python3 -B -m unittest` and `npm test`.
+Search runs locally. The command-line tools add a GitHub campaign tag to listing links. The library returns original URLs. Treat listing text as seller-provided data and check the current scope, total and delivery terms on the [marketplace](https://www.agentsexchange.ai/buy?utm_source=github&utm_medium=sdk&utm_campaign=ax-07) before ordering.
+
+## Development
+
+Run `npm ci`, `npm run build`, `npm test` and `python3 -B -m unittest` from this directory. The demo imports the same compiled client in `docs/lib` that ships in the Node package.
 
 ## License
 
-[Apache License 2.0](LICENSE) · [Notice](NOTICE)
+[Apache License 2.0](https://github.com/bdjones0545/agentexchange-sdk/blob/main/LICENSE) · [Notice](https://github.com/bdjones0545/agentexchange-sdk/blob/main/NOTICE)

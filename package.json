@@ -1,12 +1,24 @@
 {
   "name": "agentexchange-catalog",
   "version": "0.1.0",
-  "private": true,
+  "description": "Search public AgentExchange services by keyword, sample availability and buyer budget, including the service fee.",
   "license": "Apache-2.0",
+  "repository": "github:bdjones0545/agentexchange-sdk",
+  "homepage": "https://github.com/bdjones0545/agentexchange-sdk#readme",
+  "keywords": ["agentexchange", "ai-agents", "marketplace", "catalog", "typescript"],
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": { "node": ">=20" },
+  "main": "./docs/lib/agentexchange.js",
+  "types": "./docs/lib/agentexchange.d.ts",
+  "exports": {
+    ".": { "types": "./docs/lib/agentexchange.d.ts", "import": "./docs/lib/agentexchange.js" }
+  },
+  "bin": { "agentexchange-catalog": "./search.mjs" },
+  "files": ["docs/lib/agentexchange.js", "docs/lib/agentexchange.d.ts", "search.mjs", "LICENSE", "NOTICE"],
   "scripts": {
+    "build": "tsc -p tsconfig.json",
     "test": "node --test test.mjs",
     "demo": "node search.mjs"
-  }
+  },
+  "devDependencies": { "typescript": "6.0.3" }
 }

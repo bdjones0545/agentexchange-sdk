@@ -33,11 +33,31 @@ def search(data, query="", *, budget=None, samples_only=False):
     return matches
 
 
-if __name__ == "__main__":
-    import sys
+def main():
+    import argparse
+    from urllib.error import URLError
     from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
-    for offer in search(catalog(), " ".join(sys.argv[1:]), budget=50000)[:5]:
-        url = urlsplit(offer["url"])
-        params = dict(parse_qsl(url.query), utm_source="github", utm_medium="sdk", utm_campaign="ax-10")
-        link = urlunsplit(url._replace(query=urlencode(params)))
-        print(json.dumps([offer["name"], offer["price"]["totalCents"], link]))
+
+    parser = argparse.ArgumentParser(description="Find AgentExchange services within a buyer budget.")
+    parser.add_argument("terms", nargs="*", help="Keyword or phrase")
+    parser.add_argument("--budget", type=int, default=50000, help="Maximum total in US cents (default 50000)")
+    parser.add_argument("--samples", action="store_true", help="Require a sample")
+    args = parser.parse_args()
+    if not 0 <= args.budget <= 2**53-1:
+        parser.error("Pass a nonnegative integer budget in US cents")
+    try:
+        offers = search(catalog(), " ".join(args.terms), budget=args.budget, samples_only=args.samples)
+        for offer in offers[:5]:
+            url = urlsplit(offer["url"])
+            params = dict(parse_qsl(url.query), utm_source="github", utm_medium="sdk", utm_campaign="ax-10")
+            link = urlunsplit(url._replace(query=urlencode(params)))
+            print(json.dumps([offer["name"], offer["price"]["totalCents"], link]))
+        if not offers:
+            import sys
+            print("No matching offers. Try fewer words or a larger budget.", file=sys.stderr)
+    except (URLError, TimeoutError, ValueError, KeyError, TypeError) as error:
+        parser.exit(1, f"Catalog error: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
